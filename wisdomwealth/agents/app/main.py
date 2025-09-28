@@ -8,7 +8,7 @@ import os
 import logging
 from datetime import datetime
 from dotenv import load_dotenv
-from app.coordinator import AgentCoordinator
+from coordinator import AgentCoordinator
 
 # Load environment variables from .env file
 load_dotenv()
@@ -25,11 +25,22 @@ app = FastAPI(
 )
 
 # Add CORS middleware
+# Get allowed origins from environment or use default
+allowed_origins = os.getenv("ALLOWED_ORIGINS", "*").split(",")
+if allowed_origins == ["*"]:
+    # In production, this should be your frontend URL
+    allowed_origins = [
+        "http://localhost:3000",
+        "http://localhost:5173", 
+        "https://*.onrender.com",
+        "https://*.vercel.app"
+    ]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, replace with specific origins
+    allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
 
